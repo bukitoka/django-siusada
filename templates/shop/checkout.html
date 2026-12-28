@@ -10,7 +10,7 @@
             <div class="col-md-12 mb-0">
                 <a class="card-link" href="{% url 'home' %}">Home</a><span class="mx-2 mb-0">/</span>
                 <a class="card-link" href="{% url 'shop:summary' %}">Cart</a><span class="mx-2 mb-0">/</span>
-                <strong class="text-black">Checkout</strong>
+                <strong>Checkout</strong>
             </div>
         </div>
     </div>
@@ -24,11 +24,11 @@
         <div class="row">
             <div class="col-md-6 mb-5">
                 <div class="card p-3">
-                    <h2 class="h3 mb-3 text-black text-center">Billing Details</h2>
+                    <h2 class="h3 mb-3 text-center">Billing Details</h2>
                     <hr />
                     {{ form|crispy }}
-                    <div class="form-group">
-                        <button type="submit" class="btn btn-primary btn-block"
+                    <div class="mb-3">
+                        <button type="submit" class="btn btn-primary d-block w-100"
                             href="{% url 'shop:payment' kwargs.pk %}">Proceed to
                             payment</button>
                     </div>
@@ -37,7 +37,7 @@
             </div>
             <div class="col-md-6 mb-5">
                 <div class="card p-3">
-                    <h2 class="h3 text-black text-center">Your Order</h2>
+                    <h2 class="h3 text-center">Your Order</h2>
                     <div class="card p-3 my-3">
                         <strong class="mb-3">Summary</strong>
                         <div class="table-responsive">
@@ -64,7 +64,7 @@
                                 <tr>
                                     <th>Order Total</th>
                                     <td>:</td>
-                                    <td><strong class="text-black">
+                                    <td><strong>
                                             Rp {{total.price}}
                                         </strong></td>
                                 </tr>

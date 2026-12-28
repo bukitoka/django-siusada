@@ -1,0 +1,19 @@
+{% comment %}
+File fields shown as "Currently: ... Change: ..." (overrides crispy-bootstrap5).
+{% endcomment %}
+{% load crispy_forms_field %}
+
+{% for widget in field.subwidgets %}
+<div{% if field.errors %} class="is-invalid"{% endif %}>
+    {% if widget.data.is_initial %}
+    {{ widget.data.initial_text }}: <a href="{{ field.value.url }}">{{ field.value.name }}</a>
+    {% if not widget.data.required %}
+    <input type="checkbox" name="{{ widget.data.checkbox_name }}" id="{{ widget.data.checkbox_id }}"{% if field.field.disabled %} disabled{% endif %}>
+    <label for="{{ widget.data.checkbox_id }}">{{ widget.data.clear_checkbox_label }}</label>
+    {% endif %}<br>
+    {{ widget.data.input_text }}:
+    {% endif %}
+    <input type="{{ widget.data.type }}" name="{{ widget.data.name }}" class="form-control{% if field.errors %} is-invalid{% endif %}"{% if field.field.disabled %} disabled{% endif %}{% for name, value in widget.data.attrs.items %}{% if value is not False and name != 'class' %} {{ name }}{% if value is not True %}="{{ value|stringformat:'s' }}"{% endif %}{% endif %}{% endfor %}>
+    {% include 'bootstrap5/layout/help_text_and_errors.html' %}
+</div>
+{% endfor %}

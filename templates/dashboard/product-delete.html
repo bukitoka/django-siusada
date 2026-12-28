@@ -20,7 +20,7 @@
 								<h2>Are you sure you want to delete this product?</h2>
 								<form method="POST" enctype="multipart/form-data">
 									{% csrf_token %}
-									{{ form|crispy }}
+									{{ form|crispy:"bootstrap4" }}
 									<button type='submit' class='btn btn-primary'>Yes, Delete</button>
 									<a href=" {% url 'staff:products' %} " class='btn btn-primary'>No, back to
 										dashboard</a>
@@ -36,6 +36,6 @@
 </div>
 
 
-<script src=" {% static 'dashboard/js/app.js' %} "></script>
+{% include 'dashboard/scripts.html' %}
 
 {% endblock content %}

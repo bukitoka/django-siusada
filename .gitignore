@@ -93,3 +93,6 @@ db.sqlite3
 ecom/*.env
 ecom/.env
 static-root/
+.venv/
+.ruff_cache/
+media-root/payment_receipt/

@@ -1,24 +1,28 @@
 import django_filters as filters
-from django.forms.widgets import TextInput, ChoiceWidget
-from shop.models import Product, Checkout
+
+from shop.models import Checkout, Product
 
 
 class ProductFilter(filters.FilterSet):
-
     class Meta:
         model = Product
-        fields = ['owner', ]
+        fields = [
+            "owner",
+        ]
 
 
 class OrderFilter(filters.FilterSet):
-
     class Meta:
         model = Checkout
-        fields = ['owner', ]
+        fields = [
+            "owner",
+        ]
 
 
 class ConfirmedFilter(filters.FilterSet):
-
     class Meta:
         model = Checkout
-        fields = ['owner', 'status', ]
+        fields = [
+            "owner",
+            "status",
+        ]

@@ -1,8 +1,13 @@
+from typing import TYPE_CHECKING
+
 from django.contrib.auth import get_user_model
 from django.db import models
 from django.db.models.signals import pre_save
-from django.shortcuts import reverse
+from django.urls import reverse
 from django.utils.text import slugify
+
+if TYPE_CHECKING:
+    from django.db.models.fields.related_descriptors import RelatedManager
 
 User = get_user_model()
 
@@ -24,14 +29,13 @@ class Address(models.Model):
 class Product(models.Model):
     title = models.CharField(max_length=150)
     slug = models.SlugField(unique=True)
-    image = models.ImageField(upload_to='product_images')
+    image = models.ImageField(upload_to="product_images")
     description = models.TextField()
     price = models.IntegerField(default=0)
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
     category = models.ManyToManyField(Category, related_name="products")
-    owner = models.ForeignKey(
-        User, related_name="products", on_delete=models.CASCADE)
+    owner = models.ForeignKey(User, related_name="products", on_delete=models.CASCADE)
     address = models.ManyToManyField(Address, related_name="productaddress")
     available = models.BooleanField(default=False)
 
@@ -39,13 +43,13 @@ class Product(models.Model):
         return self.title
 
     def get_absolute_url(self):
-        return reverse("shop:product-detail", kwargs={'slug': self.slug})
+        return reverse("shop:product-detail", kwargs={"slug": self.slug})
 
     def get_update_url(self):
-        return reverse("staff:product-update", kwargs={'pk': self.pk})
+        return reverse("staff:product-update", kwargs={"pk": self.pk})
 
     def get_delete_url(self):
-        return reverse("staff:product-delete", kwargs={'pk': self.pk})
+        return reverse("staff:product-delete", kwargs={"pk": self.pk})
 
     def get_price(self):
         return self.price
@@ -55,8 +59,12 @@ class Product(models.Model):
 
 
 class Order(models.Model):
+    if TYPE_CHECKING:
+        items: RelatedManager[OrderItem]
+
     user = models.ForeignKey(
-        User, related_name="orders", on_delete=models.CASCADE, blank=True, null=True)
+        User, related_name="orders", on_delete=models.CASCADE, blank=True, null=True
+    )
     start_date = models.DateTimeField(auto_now_add=True)
     ordered_date = models.DateTimeField(auto_now_add=True)
 
@@ -75,13 +83,10 @@ class Order(models.Model):
 
 
 class OrderItem(models.Model):
-    order = models.ForeignKey(
-        Order, related_name='items', on_delete=models.CASCADE)
-    product = models.ForeignKey(
-        Product, related_name="items", on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, related_name="items", on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, related_name="items", on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField(default=1)
-    product_owner = models.ForeignKey(
-        User, related_name="items", on_delete=models.CASCADE)
+    product_owner = models.ForeignKey(User, related_name="items", on_delete=models.CASCADE)
     product_total_price = models.IntegerField(default=0)
 
     def __str__(self):
@@ -90,10 +95,10 @@ class OrderItem(models.Model):
     def get_total_item(self):
         return self.quantity * self.product.price
 
-    def save(self):
+    def save(self, *args, **kwargs):
         self.product_total_price = self.quantity * self.product.price
         self.product_owner = self.product.owner
-        return super(OrderItem, self).save()
+        return super().save(*args, **kwargs)
 
 
 class Checkout(models.Model):
@@ -101,22 +106,22 @@ class Checkout(models.Model):
     address = models.CharField(max_length=256, blank=True, null=True)
     phone = models.CharField(max_length=20, blank=True, null=True)
     request = models.TextField(max_length=256, blank=True, null=True)
-    order = models.ForeignKey(
-        Order, related_name='checkout', on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, related_name="checkout", on_delete=models.CASCADE)
     owner = models.ForeignKey(
-        User, related_name="checkoutowner", on_delete=models.CASCADE, blank=True, null=True)
+        User, related_name="checkoutowner", on_delete=models.CASCADE, blank=True, null=True
+    )
     totalpay = models.IntegerField(default=0)
     status = models.BooleanField(default=False)
-    checkout_date = models.DateTimeField(
-        auto_now_add=True, blank=True, null=True)
+    checkout_date = models.DateTimeField(auto_now_add=True, blank=True, null=True)
     user = models.ForeignKey(
-        User, related_name="checkoutuser", on_delete=models.CASCADE, blank=True, null=True)
+        User, related_name="checkoutuser", on_delete=models.CASCADE, blank=True, null=True
+    )
 
     def __str__(self):
         return self.reference_number
 
-    def save(self):
-        super(Checkout, self).save()
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
         objs = [
             RealOrderItem(
                 checkout=Checkout.objects.get(id=self.id),
@@ -124,11 +129,13 @@ class Checkout(models.Model):
                 product=item.product,
                 quantity=item.quantity,
                 product_owner=item.product_owner,
-                product_total_price=item.product_total_price
+                product_total_price=item.product_total_price,
             )
-            for item in self.order.items.filter(order__checkout__pk=self.id, order=self.order, product_owner=self.owner)
+            for item in self.order.items.filter(
+                order__checkout__pk=self.id, order=self.order, product_owner=self.owner
+            )
         ]
-        if self.status == False:
+        if not self.status:
             RealOrderItem.objects.bulk_create(objs)
 
     @property
@@ -137,15 +144,15 @@ class Checkout(models.Model):
 
 
 class RealOrderItem(models.Model):
-    checkout = models.ForeignKey(
-        Checkout, related_name="real", on_delete=models.CASCADE)
-    order = models.ForeignKey(
-        Order, related_name='orders', on_delete=models.CASCADE)
-    product = models.ForeignKey(
-        Product, related_name="products", on_delete=models.CASCADE)
+    checkout = models.ForeignKey(Checkout, related_name="real", on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, related_name="orders", on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, related_name="products", on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField(default=1)
     product_owner = models.ForeignKey(
-        User, related_name="owners", on_delete=models.CASCADE,)
+        User,
+        related_name="owners",
+        on_delete=models.CASCADE,
+    )
     product_total_price = models.IntegerField(default=0)
 
     def __str__(self):
@@ -157,15 +164,15 @@ class RealOrderItem(models.Model):
 
 
 class Payment(models.Model):
-    order = models.ForeignKey(
-        Order, on_delete=models.CASCADE, related_name='payments')
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="payments")
     timestamp = models.DateTimeField(auto_now_add=True)
-    receipt = models.FileField(
-        upload_to='payment_receipt', blank=True, null=True)
+    receipt = models.FileField(upload_to="payment_receipt", blank=True, null=True)
     owner = models.ForeignKey(
-        User, related_name="paymentowner", on_delete=models.CASCADE, blank=True, null=True)
+        User, related_name="paymentowner", on_delete=models.CASCADE, blank=True, null=True
+    )
     checkout = models.ForeignKey(
-        Checkout, related_name="paymentcheckout", on_delete=models.CASCADE, blank=True, null=True)
+        Checkout, related_name="paymentcheckout", on_delete=models.CASCADE, blank=True, null=True
+    )
 
     def __str__(self):
         return self.reference_number

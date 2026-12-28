@@ -1,0 +1,43 @@
+# Development stack. Every value has a local default, so `make up` needs no setup.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRESDB:-siusada}
+      POSTGRES_USER: ${POSTGRESUSER:-siusada}
+      POSTGRES_PASSWORD: ${POSTGRESPASS:-siusada-dev-only}
+    # No host port: the app reaches the database over the compose network
+    # (use `make dbshell`), so it never clashes with other local Postgres servers.
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      target: dev
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DEBUG: "True"
+      SECRET_KEY: ${SECRET_KEY:-insecure-local-development-key}
+      POSTGRESDB: ${POSTGRESDB:-siusada}
+      POSTGRESUSER: ${POSTGRESUSER:-siusada}
+      POSTGRESPASS: ${POSTGRESPASS:-siusada-dev-only}
+      POSTGRESHOST: db
+      POSTGRESPORT: "5432"
+      EMAIL: ${EMAIL:-}
+      EPASS: ${EPASS:-}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

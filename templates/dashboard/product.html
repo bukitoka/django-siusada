@@ -48,13 +48,13 @@
 												Available{% endif %}</td>
 											<td class="table-action">
 												<a href=" {{product.get_update_url}} " class="mx-3 card-link">
-													<i class="align-middle" data-feather="edit-2">
+													<i class="bi bi-pencil align-middle">
 													</i>
 												</a>
 											</td>
 											<td>
 												<a href=" {{ product.get_delete_url }} " class="mx-3 card-link">
-													<i class="align-middle" data-feather="trash">
+													<i class="bi bi-trash align-middle">
 													</i>
 												</a>
 											</td>
@@ -111,6 +111,6 @@
 </div>
 
 
-<script src=" {% static 'dashboard/js/app.js' %} "></script>
+{% include 'dashboard/scripts.html' %}
 
 {% endblock content %}

@@ -1,20 +1,25 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import get_object_or_404, reverse, redirect
-from django.views import generic
-from .forms import AddToCartForm, AddressForm, PaymentForm
-from .models import Product, OrderItem, Payment, Order, Category, Checkout
-from .utils import get_or_set_order_session
-from .filters import ProductFilter
-from django.db.models import Count, Sum
-from django.contrib.auth import get_user_model
-from django.core.mail import send_mail
+from typing import cast
+
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.mail import send_mail
+from django.db.models import Count, Sum
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
+from django.views import generic
+
+from userbase.models import User as AccountUser
+
+from .forms import AddressForm, AddToCartForm, PaymentForm
+from .models import Checkout, OrderItem, Product
+from .utils import get_or_set_order_session
 
 User = get_user_model()
 
 
 class ProductDetailView(generic.FormView):
-    template_name = 'shop/product_detail.html'
+    template_name = "shop/product_detail.html"
     form_class = AddToCartForm
 
     def get_object(self):
@@ -24,7 +29,7 @@ class ProductDetailView(generic.FormView):
         return reverse("shop:summary")
 
     def get_form_kwargs(self):
-        kwargs = super(ProductDetailView, self).get_form_kwargs()
+        kwargs = super().get_form_kwargs()
         kwargs["product_id"] = self.get_object().id
         return kwargs
 
@@ -32,13 +37,11 @@ class ProductDetailView(generic.FormView):
         order = get_or_set_order_session(self.request)
         product = self.get_object()
 
-        item_filter = order.items.filter(
-            product=product
-        )
+        item_filter = order.items.filter(product=product)
 
         if item_filter.exists():
             item = item_filter.first()
-            item.quantity += int(form.cleaned_data['quantity'])
+            item.quantity += int(form.cleaned_data["quantity"])
             item.save()
 
         else:
@@ -47,11 +50,11 @@ class ProductDetailView(generic.FormView):
             new_item.order = order
             new_item.save()
 
-        return super(ProductDetailView, self).form_valid(form)
+        return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
-        context = super(ProductDetailView, self).get_context_data(**kwargs)
-        context['product'] = self.get_object()
+        context = super().get_context_data(**kwargs)
+        context["product"] = self.get_object()
         return context
 
 
@@ -63,10 +66,11 @@ class CartView(LoginRequiredMixin, generic.TemplateView):
         return order
 
     def get_context_data(self, **kwargs):
-        context = super(CartView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         cart = self.get_queryset()
-        context["order"] = cart.items.values(
-            'product_owner__name', 'product_owner').annotate(count=Count('product_owner__name'), countpro=Sum('quantity'))
+        context["order"] = cart.items.values("product_owner__name", "product_owner").annotate(
+            count=Count("product_owner__name"), countpro=Sum("quantity")
+        )
         return context
 
 
@@ -81,17 +85,23 @@ class CartDetailView(generic.TemplateView):
         context = super().get_context_data(**kwargs)
         cart = self.get_queryset()
 
-        context["orderitem"] = cart.items.filter(
-            product_owner=self.kwargs['pk'])
-        context["total"] = cart.items.filter(
-            product_owner=self.kwargs['pk']).aggregate(price=Sum('product_total_price'))
-        context['kwargs'] = self.kwargs
+        context["orderitem"] = cart.items.filter(product_owner=self.kwargs["pk"])
+        context["total"] = cart.items.filter(product_owner=self.kwargs["pk"]).aggregate(
+            price=Sum("product_total_price")
+        )
+        context["kwargs"] = self.kwargs
         return context
+
+
+def get_cart_item(request, pk):
+    """Only items in the visitor's own cart may be changed."""
+    order = get_or_set_order_session(request)
+    return get_object_or_404(OrderItem, id=pk, order=order)
 
 
 class IncreaseQuantityView(generic.View):
     def get(self, request, *args, **kwargs):
-        order_item = get_object_or_404(OrderItem, id=kwargs['pk'])
+        order_item = get_cart_item(request, kwargs["pk"])
         order_item.quantity += 1
         order_item.product_total_price += order_item.product.price
         order_item.save()
@@ -100,7 +110,7 @@ class IncreaseQuantityView(generic.View):
 
 class DecreaseQuantityView(generic.View):
     def get(self, request, *args, **kwargs):
-        order_item = get_object_or_404(OrderItem, id=kwargs['pk'])
+        order_item = get_cart_item(request, kwargs["pk"])
         if order_item.quantity <= 1:
             order_item.delete()
         else:
@@ -112,13 +122,13 @@ class DecreaseQuantityView(generic.View):
 
 class RemoveFromCartView(generic.View):
     def get(self, request, *args, **kwargs):
-        order_item = get_object_or_404(OrderItem, id=kwargs['pk'])
+        order_item = get_cart_item(request, kwargs["pk"])
         order_item.delete()
         return redirect("shop:summary")
 
 
 class CheckoutView(LoginRequiredMixin, generic.FormView):
-    template_name = 'shop/checkout.html'
+    template_name = "shop/checkout.html"
     form_class = AddressForm
 
     def get_queryset(self):
@@ -128,23 +138,25 @@ class CheckoutView(LoginRequiredMixin, generic.FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         cart = self.get_queryset()
-        context["orderitem"] = cart.items.filter(
-            product_owner=self.kwargs['pk'])
-        context["total"] = cart.items.filter(
-            product_owner=self.kwargs['pk']).aggregate(price=Sum('product_total_price'))
-        context['kwargs'] = self.kwargs
+        context["orderitem"] = cart.items.filter(product_owner=self.kwargs["pk"])
+        context["total"] = cart.items.filter(product_owner=self.kwargs["pk"]).aggregate(
+            price=Sum("product_total_price")
+        )
+        context["kwargs"] = self.kwargs
         return context
 
     def form_valid(self, form):
         carts = self.get_queryset()
-        total = carts.items.filter(
-            product_owner__id=self.kwargs['pk']).aggregate(price=Sum('product_total_price'))
+        total = carts.items.filter(product_owner__id=self.kwargs["pk"]).aggregate(
+            price=Sum("product_total_price")
+        )
         obj = form.save(commit=False)
         obj.order = get_or_set_order_session(self.request)
-        obj.name = self.request.user.name
-        obj.phone = self.request.user.phone
-        obj.owner = User.objects.get(pk=self.kwargs['pk'])
-        obj.totalpay = total['price']
+        account = cast("AccountUser", self.request.user)
+        obj.name = account.name
+        obj.phone = account.phone
+        obj.owner = User.objects.get(pk=self.kwargs["pk"])
+        obj.totalpay = total["price"]
         obj.user = User.objects.get(pk=self.request.user.pk)
         obj.save()
 
@@ -152,8 +164,8 @@ class CheckoutView(LoginRequiredMixin, generic.FormView):
 
         shopemail = User.objects.filter(checkoutowner__pk=self.pk)
         order = Checkout.objects.get(pk=self.pk)
-        username = self.request.user.name
-        useremail = self.request.user.email
+        username = account.name
+        useremail = account.email
 
         full_message = f"""
             Hi, You just have new order from
@@ -172,42 +184,42 @@ class CheckoutView(LoginRequiredMixin, generic.FormView):
                 subject="SIUSADA - New Order",
                 message=full_message,
                 from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[i.email]
+                recipient_list=[cast("AccountUser", i).email],
             )
 
-        return super(CheckoutView, self).form_valid(form)
+        return super().form_valid(form)
 
     def get_success_url(self, **kwargs):
-        return reverse("shop:payment", kwargs={'pk': self.pk})
+        return reverse("shop:payment", kwargs={"pk": self.pk})
 
 
 class PaymentView(LoginRequiredMixin, generic.FormView):
-    template_name = 'shop/payment.html'
+    template_name = "shop/payment.html"
     form_class = PaymentForm
 
-    def get_queryset(self):
-        order = get_or_set_order_session(self.request)
-        return order
+    def get_checkout(self):
+        """Customers may only pay for their own checkout."""
+        return get_object_or_404(Checkout, pk=self.kwargs["pk"], user=self.request.user)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        cart = self.get_queryset()
-        context["total"] = Checkout.objects.filter(pk=self.kwargs['pk'])
-        context['kwargs'] = self.kwargs
+        context["total"] = [self.get_checkout()]
+        context["kwargs"] = self.kwargs
         return context
 
     def form_valid(self, form):
         obj = form.save(commit=False)
-        obj.order = get_or_set_order_session(self.request)
-        obj.owner = User.objects.get(checkoutowner__pk=self.kwargs['pk'])
-        obj.checkout = Checkout.objects.get(pk=self.kwargs['pk'])
+        checkout = self.get_checkout()
+        obj.order = checkout.order
+        obj.owner = checkout.owner
+        obj.checkout = checkout
         obj.save()
         self.pk = obj.pk
-        return super(PaymentView, self).form_valid(form)
+        return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse("shop:thanks", kwargs={'pk': self.pk})
+        return reverse("shop:thanks", kwargs={"pk": self.pk})
 
 
 class ThankYou(generic.TemplateView):
-    template_name = 'shop/thanks.html'
+    template_name = "shop/thanks.html"
