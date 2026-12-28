@@ -9,7 +9,7 @@
             <div class="col-md-12 mb-0">
                 <a class="card-link" href="{% url 'home' %}">Home</a>
                 <span class="mx-2 mb-0">/</span>
-                <strong class="text-black">Profile</strong>
+                <strong>Profile</strong>
             </div>
         </div>
     </div>
@@ -47,23 +47,23 @@
 
                 <div class="col-md-4">
                     <div class="card p-3">
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="name">Name</label>
                             <input type="text" class="form-control" id="name" value="{{user.name}}" disabled>
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="email">Email</label>
                             <input type="email" class="form-control" id="email" value="{{user.email}}" disabled>
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="phone">Phone</label>
                             <input class="form-control" id="phone" value="{{user.phone}}" disabled>
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="address">Address</label>
                             <input type="text" class="form-control" id="address" value="{{user.user_address}}" disabled>
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="bio">Biography</label>
                             <input type="text" class="form-control" id="bio" value=" {{user.biography}} " disabled>
                             </input>
@@ -106,7 +106,7 @@
             </table>
         </div>
         <hr>
-        <nav class="ml-auto" aria-label="Page navigation example">
+        <nav class="ms-auto" aria-label="Page navigation example">
             <ul class="pagination p-3">
                 {% if page_obj.has_previous %}
                 <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>

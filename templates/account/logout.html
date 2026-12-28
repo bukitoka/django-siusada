@@ -11,7 +11,7 @@
 <div class="container">
 	<div class="row justify-content-center h-100">
 		<div class="col-md-5 my-5">
-			<h2 class="h3 mb-3 text-black">{% trans "Sign Out" %}</h2>
+			<h2 class="h3 mb-3">{% trans "Sign Out" %}</h2>
 			<div class="card">
 				<div class="card-body">
 					<div class="mb-3"><strong>{{user.name}}</strong>,
@@ -23,7 +23,7 @@
 						<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
 						{% endif %}
 						<a href=" {% url 'home' %} " class="btn btn-outline-primary">Cancel</a>
-						<button class="btn btn-primary float-right" type="submit">{% trans 'Sign Out' %}</button>
+						<button class="btn btn-primary float-end" type="submit">{% trans 'Sign Out' %}</button>
 					</form>
 				</div>
 			</div>

@@ -1,8 +1,6 @@
 from django.contrib import admin
-from .models import (
-    Product, OrderItem, Order, Payment, Category, Checkout, Address, RealOrderItem
-)
 
+from .models import Address, Category, Checkout, Order, OrderItem, Payment, Product, RealOrderItem
 
 admin.site.register(Category)
 admin.site.register(Address)

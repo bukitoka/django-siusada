@@ -1,8 +1,8 @@
-from django.contrib.auth import get_user_model
 from django import forms
-from .models import (
-    OrderItem, Product, Checkout, Payment, Order
-)
+from django.contrib.auth import get_user_model
+from django.core.validators import FileExtensionValidator
+
+from .models import Checkout, OrderItem, Payment
 
 User = get_user_model()
 
@@ -12,33 +12,31 @@ class AddToCartForm(forms.ModelForm):
 
     class Meta:
         model = OrderItem
-        fields = ['quantity', ]
+        fields = [
+            "quantity",
+        ]
 
     def __init__(self, *args, **kwargs):
-        self.product_id = kwargs.pop('product_id')
-        product = Product.objects.get(id=self.product_id)
+        self.product_id = kwargs.pop("product_id")
         super().__init__(*args, **kwargs)
-
-    def clean(self):
-        product_id = self.product_id
-        product = Product.objects.get(id=self.product_id)
-        quantity = self.cleaned_data['quantity']
 
 
 class AddressForm(forms.ModelForm):
     class Meta:
         model = Checkout
         fields = [
-            'address',
-            'request',
+            "address",
+            "request",
         ]
 
 
 class PaymentForm(forms.ModelForm):
-    receipt = forms.FileField(label='receipt', required=True)
+    receipt = forms.FileField(
+        label="receipt",
+        required=True,
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "gif", "webp", "pdf"])],
+    )
 
     class Meta:
         model = Payment
-        fields = [
-            'receipt'
-        ]
+        fields = ["receipt"]

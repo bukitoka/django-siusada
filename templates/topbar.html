@@ -3,7 +3,7 @@
 {% load cart_template_tags %}
 
 <div class="d-inline-flex flex-row card px-3 pt-3 pb-2 rounded-0 bg-white fixed-top border-bottom">
-	<a class="mr-auto" href="/">
+	<a class="me-auto" href="/">
 		<img src=" {% static 'icons/siusadatext.png' %} " width="auto" height="35" class="d-inline-block"
 			alt="Siusada" />
 	</a>
@@ -27,7 +27,7 @@
 					{% if not request.user.is_staff %}
 					<a class="btn" href="{% url 'shop:summary' %}">
 						<span class="alert alert-success p-2">
-							<span><i class="fas fa-shopping-cart"></i> {{ request|cart_item_count }}</span>
+							<span><i class="bi bi-cart-fill"></i> {{ request|cart_item_count }}</span>
 						</span>
 					</a>
 					{% endif %}
@@ -40,8 +40,8 @@
 
 	{% if request.user.is_authenticated and not request.user.is_superuser %}
 
-	<div class="ml-auto">
-		<a class="btn mr-1"
+	<div class="ms-auto">
+		<a class="btn me-1"
 			href=" {% if request.user.is_staff %} {% url 'staff:profile' %} {% else %} {% url 'profile' %} {% endif %}">
 			{% if user.avatar %}
 			<img src=" {{user.avatar.url}} " width="30" height="30" class="rounded-avatar" alt="{{user.name}}" />
@@ -51,8 +51,8 @@
 	</div>
 
 	{% else %}
-	<div class="ml-auto">
-		<a class="btn btn-outline-primary mr-1" href="{% url 'account_login' %}">Login</a>
+	<div class="ms-auto">
+		<a class="btn btn-outline-primary me-1" href="{% url 'account_login' %}">Login</a>
 		<a class="btn btn-primary" href="{% url 'signup:customer-sign-up' %}">Register</a>
 	</div>
 	{% endif %}
@@ -64,9 +64,7 @@
 <div class="container fixed-top" style="margin-top:100px">
 	<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
 		<span class="alert-inner--text">{{ message }}</span>
-		<button type="button" class="close" data-dismiss="alert" aria-label="Close">
-			<span aria-hidden="true">&times;</span>
-		</button>
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 	</div>
 </div>
 {% endfor %}

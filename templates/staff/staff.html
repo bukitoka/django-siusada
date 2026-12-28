@@ -6,13 +6,13 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-12">
-                <h2 class="text-black">Hi {{user.name}}!! Wellcome back</h2>
+                <h2>Hi {{user.name}}!! Wellcome back</h2>
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title">
                             {{ request.user.email }}
                             <a href="{% url 'account_logout' %}">
-                                <small class="float-right">Logout</small></a>
+                                <small class="float-end">Logout</small></a>
                         </h5>
                         <hr />
                         <a href="{% url 'staff:products' %}">Products</a>

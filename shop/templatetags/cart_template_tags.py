@@ -1,4 +1,5 @@
 from django import template
+
 from shop.utils import get_or_set_order_session
 
 register = template.Library()

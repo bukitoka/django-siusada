@@ -4,10 +4,9 @@ from django.utils import timezone
 
 
 class UserManager(BaseUserManager):
-
     def _create_user(self, email, password, is_staff, is_superuser, **extra_fields):
         if not email:
-            raise ValueError('Users must have an email address')
+            raise ValueError("Users must have an email address")
         now = timezone.now()
         email = self.normalize_email(email)
         user = self.model(
@@ -17,7 +16,7 @@ class UserManager(BaseUserManager):
             is_superuser=is_superuser,
             last_login=now,
             date_joined=now,
-            **extra_fields
+            **extra_fields,
         )
         user.set_password(password)
         user.save(using=self._db)
@@ -35,8 +34,7 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(max_length=254, unique=True)
     name = models.CharField(max_length=254, null=True, blank=True)
-    avatar = models.ImageField(
-        upload_to='user_avatar')
+    avatar = models.ImageField(upload_to="user_avatar")
     phone = models.CharField(max_length=20, blank=True, null=True)
     user_address = models.CharField(max_length=256, blank=True)
     biography = models.TextField(max_length=256, blank=True)
@@ -46,8 +44,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     last_login = models.DateTimeField(auto_created=True, blank=True, null=True)
     date_joined = models.DateTimeField(auto_now_add=True)
 
-    USERNAME_FIELD = 'email'
-    EMAIL_FIELD = 'email'
+    USERNAME_FIELD = "email"
+    EMAIL_FIELD = "email"
     REQUIRED_FIELDS = []
 
     objects = UserManager()

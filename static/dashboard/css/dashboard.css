@@ -1,0 +1,7 @@
+/* The sidebar stays in view and scrolls by itself. */
+.sidebar-content[data-simplebar] { flex-wrap: nowrap; overflow-y: auto; }
+
+/* Icons */
+.sidebar-link .bi, .navbar .bi, .table .bi { font-size: 16px; line-height: 1; }
+.sidebar-link .bi { margin-right: .75rem; }
+.stat-icon { font-size: 3em; line-height: 1; }

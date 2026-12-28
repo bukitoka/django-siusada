@@ -11,7 +11,7 @@
             <div class="col-md-12 mb-0">
                 <a class="card-link" href="{% url 'home' %}">Home</a>
                 <span class="mx-2 mb-0">/</span>
-                <strong class="text-black">Contact</strong>
+                <strong>Contact</strong>
             </div>
         </div>
     </div>
@@ -22,16 +22,14 @@
     <div class="row justify-content-center">
         <div class="col-md-7">
             <div class="card p-3">
-                <h2 class="h3 mb-3 text-black">Get in touch</h2>
+                <h2 class="h3 mb-3">Get in touch</h2>
 
                 {% if messages %}
                 {% for message in messages %}
                 <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                    <span class="alert-inner--icon"><i class="ni ni-like-2"></i></span>
+                    <span class="alert-inner--icon"><i class="bi bi-hand-thumbs-up"></i></span>
                     <span class="alert-inner--text">{{ message }}</span>
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 {% endfor %}
                 {% endif %}
@@ -39,7 +37,7 @@
                 <form method="POST">
                     {% csrf_token %}
                     {{ form|crispy }}
-                    <input type="submit" class="btn btn-primary btn-block mt-3" value="Submit message" />
+                    <input type="submit" class="btn btn-primary d-block w-100 mt-3" value="Submit message" />
                 </form>
             </div>
         </div>

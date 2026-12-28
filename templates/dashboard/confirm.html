@@ -27,7 +27,7 @@
 									customer order</div>
 								<form method="post">
 									{% csrf_token %}
-									{{form|crispy}}
+									{{form|crispy:"bootstrap4"}}
 									<button class="btn btn-primary" type="submit">Confirm</button>
 								</form>
 							</div>
@@ -41,6 +41,6 @@
 </div>
 
 
-<script src=" {% static 'dashboard/js/app.js' %} "></script>
+{% include 'dashboard/scripts.html' %}
 
 {% endblock content %}

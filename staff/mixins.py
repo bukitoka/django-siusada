@@ -1,11 +1,11 @@
 from django.shortcuts import redirect
-from userbase.models import User
+from django.views import View
 
 
-class StaffUserMixin(object):
+class StaffUserMixin(View):
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_staff:
             return redirect("home")
         elif request.user.is_superuser:
             return redirect("home")
-        return super(StaffUserMixin, self).dispatch(request, *args, **kwargs)
+        return super().dispatch(request, *args, **kwargs)
